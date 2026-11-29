@@ -12,3 +12,5 @@ This document summarizes all notable changes to **NEST**, including new scripts,
 - Update and restructure `README.md`
 - Add `CHANGELOG.md` to track project changes
 - Add `check_env_versions.py` for package version checks
+- Add `scripts/` directory to organize project scripts
+- Move `check_env_versions.py` to `scripts/`

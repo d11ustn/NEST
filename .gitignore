@@ -9,7 +9,7 @@ __pycache__/
 .snakemake/
 
 # Large reference database in unit tests (not stored in the repository)
-unit-test/**/mothur_classify/data/database/
+unit-tests/**/mothur_classify/data/database/
 
 # Local environments
 .env

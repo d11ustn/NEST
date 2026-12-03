@@ -1,0 +1,26 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Pytest cache
+.pytest_cache/
+
+# Snakemake working directory
+.snakemake/
+
+# Large reference database in unit tests (not stored in the repository)
+unit-test/**/mothur_classify/data/database/
+
+# Local environments
+.env
+.venv/
+venv/
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# Operating system files
+.DS_Store
+Thumbs.db

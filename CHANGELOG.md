@@ -5,6 +5,15 @@ This document summarizes all notable changes to **NEST**, including new scripts,
 
 ---
 
+### [2026-12-03]
+
+- Add `.gitignore` to exclude caches and large reference data
+- Add `unit-test/` directory for Natrix2 tests
+- Add Snakemake unit tests for the Illumina workflow
+- Add `README.md` with usage instructions for unit tests
+
+---
+
 ### [2026-11-29]
 
 - Rename the repository from `natrix2_scripts` to `NEST`

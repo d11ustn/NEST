@@ -51,46 +51,46 @@ class OutputChecker:
 # --- natrix2: smart compare ---
 import subprocess as _sp
 
-# Dateien mit Zeitstempeln: nur Existenz pruefen
+# Files with timestamps: only check that they exist
 _ONLY_EXISTS = (".html", ".zip", ".hdf5")
 
 
 def compare_smart(generated_file, expected_file):
     name = str(generated_file)
 
-    # 1. Reports mit Datum/Uhrzeit -> nur pruefen, ob vorhanden und nicht leer
+    # 1. Reports with date/time -> only check that they exist and are not empty
     if name.endswith(_ONLY_EXISTS):
         if os.path.getsize(generated_file) == 0:
-            raise AssertionError("Datei ist leer: " + name)
+            raise AssertionError("File is empty: " + name)
         return
 
-    # 2. Byte fuer Byte identisch? -> bestanden
+    # 2. Identical byte by byte? -> passed
     if _sp.run(["cmp", "-s", str(generated_file), str(expected_file)]).returncode == 0:
         return
 
     # --- natrix2: mothur bootstrap rule ---
-    # mothur-Rohausgabe: Konfidenzwerte (Bootstrap) ignorieren, Taxa vergleichen
+    # Raw mothur output: ignore (bootstrap) confidence values, compare taxa
     if name.endswith("mothur_out_raw.taxonomy"):
         import re
         def _taxa(p):
             with open(p, "rb") as f:
                 return sorted(re.sub(rb"\(\d+\)", b"", f.read()).splitlines())
         if _taxa(generated_file) == _taxa(expected_file):
-            print("HINWEIS: gleiche Taxa, nur andere Bootstrap-Konfidenzwerte: " + name)
+            print("NOTE: same taxa, only different bootstrap confidence values: " + name)
             return
-        raise AssertionError("Taxon-Zuordnung weicht von der Referenz ab: " + name)
+        raise AssertionError("Taxon assignment differs from the reference: " + name)
 
-    # 3. Gleicher Inhalt, nur andere Reihenfolge? -> bestanden
-    #    FASTQ/FASTA werden als ganze Eintraege (Header + Sequenz + Qualitaet)
-    #    verglichen, damit Sequenz und Qualitaet nicht vertauscht werden koennen.
+    # 3. Same content, only in a different order? -> passed
+    #    FASTQ/FASTA are compared as whole records (header + sequence + quality)
+    #    so that sequence and quality cannot get mixed up.
     gen, exp = _records(generated_file), _records(expected_file)
     if sorted(gen) == sorted(exp):
-        print("HINWEIS: gleicher Inhalt, nur andere Reihenfolge: " + name)
+        print("NOTE: same content, only in a different order: " + name)
         return
 
     raise AssertionError(
-        "Inhalt weicht von der Referenz ab: " + name +
-        " ({} vs. {} Eintraege)".format(len(gen), len(exp))
+        "Content differs from the reference: " + name +
+        " ({} vs. {} records)".format(len(gen), len(exp))
     )
 
 
@@ -99,10 +99,10 @@ def _records(path):
         lines = f.read().splitlines()
     name = str(path)
     if name.endswith((".fastq", ".fq")):
-        # FASTQ: immer 4 Zeilen pro Read
+        # FASTQ: always 4 lines per read
         return [tuple(lines[i:i + 4]) for i in range(0, len(lines), 4)]
     if name.endswith((".fasta", ".fa", ".fna")):
-        # FASTA: Header-Zeile + alle Sequenzzeilen bis zum naechsten Header
+        # FASTA: header line + all sequence lines up to the next header
         recs, cur = [], []
         for line in lines:
             if line.startswith(b">") and cur:
@@ -112,5 +112,5 @@ def _records(path):
         if cur:
             recs.append(tuple(cur))
         return recs
-    # alle anderen Dateien (Tabellen, Textdateien): zeilenweise
+    # all other files (tables, text files): line by line
     return lines

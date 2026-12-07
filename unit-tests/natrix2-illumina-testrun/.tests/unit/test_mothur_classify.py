@@ -23,8 +23,8 @@ def test_mothur_classify():
 
 
         # --- natrix2: reference database from database/ ---
-        # Die PR2-Datenbank (~300 MB) liegt nicht im Repository. Sie wird aus dem
-        # Ordner database/ im Natrix2-Hauptordner in den Testordner kopiert.
+        # The PR2 database (~300 MB) is not part of the repository. It is copied from
+        # the database/ folder in the Natrix2 main folder into the test folder.
         import pytest
         for db_file in ["pr2db.5.0.0.fasta", "pr2db.5.0.0.tax"]:
             target = workdir / "database" / db_file
@@ -32,8 +32,8 @@ def test_mothur_classify():
                 continue
             source = Path("database") / db_file
             if not source.is_file():
-                pytest.skip("PR2-Datenbank fehlt: " + str(source) +
-                            " - bitte zuerst die Pipeline laufen lassen (Download).")
+                pytest.skip("PR2 database missing: " + str(source) +
+                            " - please run the pipeline first (download).")
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(str(source), str(target))
         # dbg
